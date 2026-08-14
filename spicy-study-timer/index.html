@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>辛口勉強タイマー</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 太めのポップな丸ゴシック (M PLUS Rounded 1c) -->
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- フルスクリーン・スッキリ構造コンテナ -->
+  <main class="app-fullscreen">
+    
+    <!-- ヘッダー（タイトル ＆ テーマ切替ボタン） -->
+    <header class="header-bar">
+      <h1 class="app-title">辛口勉強タイマー</h1>
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="テーマ切替">
+        <span class="theme-icon">☀️</span>
+      </button>
+    </header>
+
+    <!-- タイマーリング -->
+    <div class="timer-wrapper">
+      <svg class="ring-svg" width="220" height="220" viewBox="0 0 220 220">
+        <circle class="ring-bg" cx="110" cy="110" r="95" />
+        <circle class="ring-active" id="ring-active" cx="110" cy="110" r="95" />
+      </svg>
+      <!-- 太めの丸ゴシックデジタル数値 -->
+      <div class="timer-digits" id="timer-digits">00:00:00</div>
+    </div>
+
+    <!-- 煽りカード -->
+    <div class="comment-box" id="comment-box">
+      <!-- 右上外側レア度バッジ -->
+      <div class="rarity-corner-badge hidden" id="rarity-badge">COMMON</div>
+      <p class="comment-text" id="comment-text">ここにコメントがでる</p>
+    </div>
+
+    <!-- 操作ボタン群 -->
+    <div class="button-group">
+      <button id="btn-start" class="btn btn-red">スタート</button>
+      <button id="btn-reset" class="btn btn-dark">リセット</button>
+      <button id="btn-share" class="btn btn-x">
+        <span class="x-icon-circle">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </span>
+        で煽られた結果をポストする
+      </button>
+    </div>
+
+    <!-- フッター（うまい棒ボタン） -->
+    <div class="footer-area">
+      <button id="btn-umaibo" class="umaibo-capsule">
+        開発者にうまい棒を奢る (￥10) <span class="heart-icon">♡</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- うまい棒お礼モーダル -->
+  <div id="umaibo-modal" class="modal-backdrop hidden">
+    <div class="modal-content">
+      <div class="umaibo-emoji">🥖</div>
+      <h2>うまい棒のお供えに感謝！</h2>
+      <p>開発者のMPが10回復しました！<br>辛口ツッコミのキレが20%アップします！</p>
+      <button id="btn-close-modal" class="btn btn-red modal-btn">タイマーに戻る</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
