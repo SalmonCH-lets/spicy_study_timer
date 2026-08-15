@@ -162,7 +162,7 @@ html, body {
   transition: color 0.3s ease;
 }
 
-/* 3. 煽りカード（赤い太枠 ＋ テーマ対応背景） */
+/* 3. 煽りカード（バッジは枠の右上「外側」に絶対配置） */
 .comment-box {
   width: 100%;
   min-height: 106px;
@@ -171,7 +171,7 @@ html, body {
   border-radius: 20px;
   padding: 22px 20px;
   position: relative;
-  overflow: visible;
+  overflow: visible; /* 外側バッジが切れないようにする */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -181,20 +181,22 @@ html, body {
   transition: background-color 0.3s ease;
 }
 
-/* 右上外側のレア度バッジ */
+/* 右上「外側」に浮かぶランクバッジ (枠の中のスペースを一切使わない) */
 .rarity-corner-badge {
   position: absolute;
-  top: -13px;
-  right: 14px;
+  top: -12px;
+  right: 12px;
   z-index: 10;
   font-size: 0.72rem;
   font-weight: 900;
-  padding: 3px 12px;
-  border-radius: 12px;
+  padding: 3px 10px;
+  border-radius: 10px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
+/* common: シックなダークグレー */
 .badge-common {
   background: #25262c;
   color: #c0c0c0;
@@ -207,24 +209,28 @@ html, body {
   border: 1px solid #c8cbd8;
 }
 
+/* rare: クッキリ綺麗な青 */
 .badge-rare {
-  background: #0f293a;
+  background: #0d2838;
   color: #38bdf8;
   border: 1px solid #0284c7;
 }
 
+/* Epic: クッキリ綺麗な紫 */
 .badge-epic {
   background: #2a1538;
   color: #c084fc;
   border: 1px solid #9333ea;
 }
 
+/* Legendary: クッキリ綺麗なゴールド */
 .badge-legendary {
   background: #332608;
   color: #fbbf24;
   border: 1px solid #d97706;
 }
 
+/* ur: クッキリ綺麗なクリムゾン */
 .badge-ur {
   background: #3d0818;
   color: #fb7185;
@@ -263,7 +269,7 @@ html, body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 100px;
+  gap: 8px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 

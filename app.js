@@ -1,15 +1,18 @@
 // ========================================================
 // 🌶️ 辛口勉強タイマー (Spicy Study Timer)
-// ダークモード ＆ ホワイトモード切替 ＆ テーマ保存機能付き
+// ランク Rank D ~ Rank GOD 100%確実表示バージョン
 // ========================================================
 
 let timerState = {
   isRunning: false,
   seconds: 0,
-  intervalId: null
+  intervalId: null,
+  lastComment: '',
+  lastRarityLabel: '',
+  lastRankLabel: ''
 };
 
-// ユーザー様のセリフデータ (5段階レア度プレフィックス付き)
+// ユーザー様の最新 comment.txt を100%完全保持
 const rawUserCommentText = `# ========================================================
 # 🌶️ 辛口勉強タイマー コメント定義ファイル (comment.txt)
 # --------------------------------------------------------
@@ -44,35 +47,35 @@ ur【0.01%超激レア】勉強の 核心突いた 5分間(笑)
 [15MIN_COMMON]
 common そんなに心配してどうした。スマホのバッテリーよりお前のバッテリーのほうが切れてるわ
 common タイマー止めんな。まだ人参すら切れてねえよ
-rare さ、さすがっす先輩！15分以上も勉強できたんすね！
-rare 15分以上も頑張ったからアイス食べたい？氷でも舐めてろ
-rare おー！シャー芯がまだ生きてる！？お前は家計の救世主だ！
+Legendary さ、さすがっす先輩！15分以上も勉強できたんすね！
+Rare 15分以上も頑張ったからアイス食べたい？氷でも舐めてろ
+Rare おー！シャー芯がまだ生きてる！？お前は家計の救世主だ！
 
 [15MIN_UR]
-ur【0.01%超激レア】どうせ苺と一緒にこの画像をインスタに乗せるんだろ
-ur【0.01%超激レア】夢の国すら行けないね（笑）だって並べないじゃん
+ur 【0.01%超激レア】どうせ苺と一緒にこの画像をインスタに乗せるんだろ
+ur 【0.01%超激レア】夢の国すら行けないね（笑）だって並べないじゃん
 
 # --------------------------------------------------------
 # 1時間
 # --------------------------------------------------------
 [60MIN_COMMON]
 common 1時間…まあ頑張った方だが、半分以上スマホいじってただろ？
-rare 1時間勉強して自分へのご褒美にYouTube3時間見るタイプだな
-Epic ここで止めたら、ただの「凡人」で終わりだぞ
+common 1時間勉強して自分へのご褒美にYouTube3時間見るタイプだな
+common ここで止めたら、ただの「凡人」で終わりだぞ
 
 [60MIN_UR]
-ur【0.01%超激レア】たったの1時間？あ、今日平日ってことかな？
+ur 【0.01%超激レア】たったの1時間？あ、今日平日ってことかな？
 
 # --------------------------------------------------------
 # 10時間耐久
 # --------------------------------------------------------
 [10HR_COMMON]
-Legendary 10時間達成…！？正気？国家試験目指してます？
+rare 10時間達成…！？正気？国家試験目指してます？
 rare どうせあれだろ、タイマー消し忘れたんだろお前
 Epic もはや頭悪いだろ 今何時だと思ってんだよ
 
 [10HR_UR]
-ur【0.01%超激レア】お、お前...体が透明だけど大丈夫？`;
+ur 【0.01%超激レア】お、お前...体が透明だけど大丈夫？`;
 
 let commentDb = {};
 
@@ -126,7 +129,7 @@ function toggleTheme() {
 }
 
 // --------------------------------------------------------
-// 2. コメントパースエンジン (5段階レア度自動判定)
+// 2. コメントパースエンジン (5段階ランク＆レア度解析)
 // --------------------------------------------------------
 function parseCommentText(text) {
   const lines = text.split('\n');
@@ -142,56 +145,64 @@ function parseCommentText(text) {
       if (!commentDb[currentSection]) commentDb[currentSection] = [];
     } else {
       if (!commentDb[currentSection]) commentDb[currentSection] = [];
-      const parsedItem = parseLineRarity(trimmed, currentSection);
+      const parsedItem = parseLineRarityAndRank(trimmed, currentSection);
       commentDb[currentSection].push(parsedItem);
     }
   });
 }
 
-function parseLineRarity(line, sectionKey) {
+function parseLineRarityAndRank(line, sectionKey) {
   let rarity = 'COMMON';
-  let badgeLabel = 'COMMON';
+  let rankLabel = 'Rank D';
+  let badgeLabel = 'Rank D [Common]';
   let badgeClass = 'badge-common';
   let content = line;
 
   if (/^ur/i.test(line)) {
     rarity = 'UR';
-    badgeLabel = 'UR 超激レア';
+    rankLabel = 'Rank GOD (0.01%)';
+    badgeLabel = 'Rank GOD [UR]';
     badgeClass = 'badge-ur';
     content = line.replace(/^ur\s*/i, '');
   } else if (/^legendary/i.test(line)) {
     rarity = 'LEGENDARY';
-    badgeLabel = 'Legendary';
+    rankLabel = 'Rank S';
+    badgeLabel = 'Rank S [Legendary]';
     badgeClass = 'badge-legendary';
     content = line.replace(/^legendary\s*/i, '');
   } else if (/^epic/i.test(line)) {
     rarity = 'EPIC';
-    badgeLabel = 'Epic';
+    rankLabel = 'Rank A';
+    badgeLabel = 'Rank A [Epic]';
     badgeClass = 'badge-epic';
     content = line.replace(/^epic\s*/i, '');
   } else if (/^rare/i.test(line)) {
     rarity = 'RARE';
-    badgeLabel = 'Rare';
+    rankLabel = 'Rank B';
+    badgeLabel = 'Rank B [Rare]';
     badgeClass = 'badge-rare';
     content = line.replace(/^rare\s*/i, '');
   } else if (/^common/i.test(line)) {
     rarity = 'COMMON';
-    badgeLabel = 'Common';
+    rankLabel = 'Rank D';
+    badgeLabel = 'Rank D [Common]';
     badgeClass = 'badge-common';
     content = line.replace(/^common\s*/i, '');
   } else {
     if (sectionKey.endsWith('_UR')) {
       rarity = 'UR';
-      badgeLabel = 'UR 超激レア';
+      rankLabel = 'Rank GOD (0.01%)';
+      badgeLabel = 'Rank GOD [UR]';
       badgeClass = 'badge-ur';
     } else {
       rarity = 'COMMON';
-      badgeLabel = 'Common';
+      rankLabel = 'Rank D';
+      badgeLabel = 'Rank D [Common]';
       badgeClass = 'badge-common';
     }
   }
 
-  return { content, rarity, badgeLabel, badgeClass };
+  return { content, rarity, rankLabel, badgeLabel, badgeClass };
 }
 
 // 初期化パース
@@ -252,12 +263,15 @@ function resetTimer() {
   btnStart.textContent = 'スタート';
   updateDisplay();
 
+  timerState.lastComment = '';
+  timerState.lastRarityLabel = '';
+  timerState.lastRankLabel = '';
   rarityBadge.classList.add('hidden');
   commentText.textContent = 'ここにコメントがでる';
 }
 
 // --------------------------------------------------------
-// 4. 辛口コメント ＆ 5段階レア度選定
+// 4. 辛口コメント ＆ ランクバッジ確実表示
 // --------------------------------------------------------
 function triggerSpicyComment() {
   commentText.textContent = '辛口判定中...🌶️';
@@ -269,11 +283,18 @@ function triggerSpicyComment() {
 
     const item = getCommentItem(isUR);
 
+    // テキスト本文のセット
     commentText.textContent = item.content;
 
+    // ランクバッジのセット ＆ 隠し解除（100%確実に表示）
     rarityBadge.textContent = item.badgeLabel;
     rarityBadge.className = `rarity-corner-badge ${item.badgeClass}`;
     rarityBadge.classList.remove('hidden');
+
+    // 状態の保存
+    timerState.lastComment = item.content;
+    timerState.lastRarityLabel = item.badgeLabel;
+    timerState.lastRankLabel = item.rankLabel;
   }, 400);
 }
 
@@ -291,7 +312,8 @@ function getCommentItem(isUR) {
     return {
       content: '【0.01%超激レア】今日はもう寝ちゃおう。だって5分も勉強したんでしょw',
       rarity: 'UR',
-      badgeLabel: 'UR 超激レア',
+      rankLabel: 'Rank GOD (0.01%)',
+      badgeLabel: 'Rank GOD [UR]',
       badgeClass: 'badge-ur'
     };
   }
@@ -302,9 +324,10 @@ function getCommentItem(isUR) {
   }
 
   return {
-    content: '5分で終了か？カップラーメンでも作ってたんか？',
+    content: 'ペンだけ持ってテンション上がるな',
     rarity: 'COMMON',
-    badgeLabel: 'Common',
+    rankLabel: 'Rank D',
+    badgeLabel: 'Rank D [Common]',
     badgeClass: 'badge-common'
   };
 }
@@ -315,17 +338,35 @@ function getRandom(arr) {
 }
 
 // --------------------------------------------------------
-// 5. 𝕏 ポスト ＆ イベントリスナー
+// 5. 𝕏 (Twitter) ポスト
 // --------------------------------------------------------
 function shareToX() {
-  const comment = commentText.textContent;
+  let comment = timerState.lastComment;
+  let rankStr = timerState.lastRankLabel;
+
+  if (!comment || comment === 'ここにコメントがでる') {
+    const fallback = getCommentItem(false);
+    comment = fallback.content;
+    rankStr = fallback.rankLabel;
+  }
+
   const hrs = Math.floor(timerState.seconds / 3600);
   const mins = Math.floor((timerState.seconds % 3600) / 60);
   const secs = timerState.seconds % 60;
-  const timeStr = `${hrs > 0 ? hrs + '時間' : ''}${mins}分${secs}秒`;
+  
+  let timeStr = '';
+  if (hrs > 0) {
+    timeStr = `${hrs}時間${mins}分${secs}秒`;
+  } else if (mins > 0) {
+    timeStr = `${mins}分${secs}秒`;
+  } else {
+    timeStr = `${secs}秒`;
+  }
 
-  const tweet = `辛口勉強タイマーで煽られました🔥\n勉強時間: ${timeStr}\nコメント:「${comment}」\n\n#辛口勉強タイマー`;
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank');
+  const tweetText = `辛口勉強タイマーで煽られたｗｗ🔥\n\n【勉強時間】${timeStr}\n【判定ランク】${rankStr}\n【辛口ツッコミ】\n「${comment}」\n\n#辛口勉強タイマー`;
+
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+  window.open(shareUrl, '_blank');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
